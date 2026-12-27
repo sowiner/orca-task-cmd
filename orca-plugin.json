@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 2,
+  "id": "task-cmd",
+  "name": "Task Commands",
+  "version": "0.1.0",
+  "description": "List a workspace's Taskfile tasks in a sidebar panel and run one in a new terminal.",
+  "engines": {
+    "orca": ">=1.4.247"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "plugin/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "tasks",
+        "title": "Taskfile",
+        "icon": "hammer",
+        "entry": "plugin/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "terminal:send"
+    }
+  ]
+}
