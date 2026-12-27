@@ -1,0 +1,14 @@
+{
+  "name": "orca-task-cmd",
+  "version": "0.1.0",
+  "description": "Expose a project's Taskfile tasks as OMP slash commands in Orca chat.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/task-cmd.ts"
+    ]
+  }
+}
