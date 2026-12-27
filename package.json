@@ -1,6 +1,6 @@
 {
   "name": "orca-task-cmd",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Expose a project's Taskfile tasks as OMP slash commands in Orca chat.",
   "type": "module",
   "scripts": {
