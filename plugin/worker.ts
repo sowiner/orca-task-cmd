@@ -8,12 +8,15 @@ import type { TaskEntry } from './protocol'
 export function parseTaskList(raw: string): TaskEntry[] {
   try {
     const parsed = JSON.parse(raw) as {
-      tasks?: Array<{ name?: unknown; task?: unknown; desc?: unknown }>
+      tasks?: Array<{ name?: unknown; task?: unknown; desc?: unknown; aliases?: unknown }>
     }
     return (parsed.tasks ?? []).flatMap((entry) => {
       const name = typeof entry.task === 'string' ? entry.task : entry.name
       if (typeof name !== 'string' || name.length === 0) return []
-      return [{ name, desc: typeof entry.desc === 'string' ? entry.desc : '' }]
+      const aliases = Array.isArray(entry.aliases)
+        ? entry.aliases.filter((alias): alias is string => typeof alias === 'string')
+        : []
+      return [{ name, desc: typeof entry.desc === 'string' ? entry.desc : '', aliases }]
     })
   } catch {
     return []

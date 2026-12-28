@@ -16,9 +16,9 @@ export default defineCheck({
     requests: {
       'tasks.list': {
         tasks: [
-          { name: 'tag', desc: 'Create release tag' },
-          { name: 'ci:full', desc: 'Run the full local CI' },
-          { name: 'docs:build', desc: '' }
+          { name: 'tag', desc: 'Create release tag', aliases: [] },
+          { name: 'ci:full', desc: 'Run the full local CI', aliases: ['ci'] },
+          { name: 'docs:build', desc: '', aliases: [] }
         ]
       }
     }

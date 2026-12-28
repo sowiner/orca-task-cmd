@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
+import { filterTasks, taskTag } from './protocol'
 import * as main from './worker'
 
 function writeDemoWorkspace(dir: string): void {
@@ -16,6 +17,7 @@ function writeDemoWorkspace(dir: string): void {
       'tasks:',
       '  tag:',
       '    desc: Create release tag',
+      '    aliases: [t]',
       '    cmds:',
       '      - echo tag',
       '  internal:',
@@ -56,6 +58,7 @@ test('lists Taskfile tasks including included Taskfiles, and runs one in a termi
       ['docs:build', 'tag']
     )
     assert.equal(listed.tasks.find((task) => task.name === 'tag')?.desc, 'Create release tag')
+    assert.deepEqual(listed.tasks.find((task) => task.name === 'tag')?.aliases, ['t'])
     assert.equal(listed.tasks.find((task) => task.name === 'docs:build')?.desc, 'Build docs')
 
     assert.deepEqual(await worker.request('tasks.run', { workspaceId: 'ws-demo', name: 'tag' }), {
@@ -80,15 +83,40 @@ test('lists Taskfile tasks including included Taskfiles, and runs one in a termi
 test('parseTaskList keeps names and descriptions and skips malformed rows', () => {
   const raw = JSON.stringify({
     tasks: [
-      { name: 'tag', task: 'tag', desc: 'Create release tag' },
+      { name: 'tag', task: 'tag', desc: 'Create release tag', aliases: ['t'] },
       { name: 'dev:setup', task: 'dev:setup' },
       { desc: 'no name' },
       { name: '', task: '' }
     ]
   })
   assert.deepEqual(main.parseTaskList(raw), [
-    { name: 'tag', desc: 'Create release tag' },
-    { name: 'dev:setup', desc: '' }
+    { name: 'tag', desc: 'Create release tag', aliases: ['t'] },
+    { name: 'dev:setup', desc: '', aliases: [] }
   ])
   assert.deepEqual(main.parseTaskList('not json'), [])
+})
+
+test('filterTasks matches name, description, alias and namespace tag', () => {
+  const tasks = [
+    { name: 'tag', desc: 'Create release tag', aliases: ['release'] },
+    { name: 'dev:setup', desc: 'Prepare environment', aliases: [] },
+    { name: 'docs:build', desc: 'Build docs', aliases: [] }
+  ]
+  assert.equal(taskTag('dev:setup'), 'dev')
+  assert.equal(taskTag('dev:db:migrate'), 'dev:db')
+  assert.equal(taskTag('tag'), '')
+  assert.deepEqual(
+    filterTasks(tasks, 'PREPARE').map((task) => task.name),
+    ['dev:setup']
+  )
+  assert.deepEqual(
+    filterTasks(tasks, 'release').map((task) => task.name),
+    ['tag']
+  )
+  assert.deepEqual(
+    filterTasks(tasks, 'docs').map((task) => task.name),
+    ['docs:build']
+  )
+  assert.equal(filterTasks(tasks, '  ').length, 3)
+  assert.deepEqual(filterTasks(tasks, 'missing'), [])
 })

@@ -12,7 +12,7 @@
 檔案在 `orca-plugin.json` 與 `plugin/`：
 
 - `plugin/worker.ts`（trusted-worker）：用 `task --list-all --json` 讀 workspace 根目錄的 Taskfile（`includes:`、平台差異與 `internal` 隱藏由 Task 處理），透過 Orca host API 開背景終端機執行 `task <name>`。
-- `plugin/panel.tsx`（components 面板）：列出 `name` 與 `desc`，點選執行；收到 `workspace.changed` 且 workspace 換了時，重新讀取該 workspace。
+- `plugin/panel.tsx`（components 面板）：列出 `name`、`desc` 與 namespace tag（如 `dev:setup` 的 `dev`），點選執行；搜尋框篩選 name、desc、alias 與 tag；收到 `workspace.changed` 且 workspace 換了時，重新讀取該 workspace。
 - `plugin/panel.check.ts`：`orca plugin check` 用的三個畫面狀態（沒有 workspace、有 task、讀取失敗）。
 
 能力（`capabilities`）：`workspace:read`（取得目前聚焦 workspace 的 id 與路徑）、`terminal:send`（開終端機執行 command）。第一次載入需要核准。

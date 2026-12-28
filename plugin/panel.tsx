@@ -2,11 +2,13 @@
 // State lives in atoms; the worker answers through plugin.request.
 import {
   atom,
+  Badge,
   Callout,
   EmptyState,
   Heading,
   host,
   IconButton,
+  Input,
   List,
   ListItem,
   on,
@@ -19,7 +21,7 @@ import {
   Text,
   type PanelContext
 } from 'orca'
-import type { TaskEntry } from './protocol'
+import { filterTasks, taskTag, type TaskEntry } from './protocol'
 
 type WorkspaceContext = {
   workspaceId?: string
@@ -36,6 +38,7 @@ const tasks = atom<readonly TaskEntry[] | null>(null)
 const error = atom<string | null>(null)
 const loading = atom(false)
 const started = atom<string | null>(null)
+const query = atom('')
 
 // Latest load wins: workspace switches can have an older request answer late.
 let loadSeq = 0
@@ -101,6 +104,8 @@ export default function Panel() {
   const failure = read(error)
   const busy = read(loading)
   const lastStarted = read(started)
+  const search = read(query)
+  const visible = list ? filterTasks(list, search) : []
 
   return (
     <Stack gap="md">
@@ -143,15 +148,34 @@ export default function Panel() {
       ) : null}
 
       {list !== null && list.length > 0 ? (
+        <Input
+          label="搜尋 Taskfile tasks"
+          labelHidden
+          type="search"
+          placeholder="搜尋 task name、描述、tag"
+          value={search}
+          onChange={(value) => set(query, value)}
+        />
+      ) : null}
+
+      {list !== null && list.length > 0 && visible.length === 0 ? (
+        <Text muted size="xs">
+          沒有符合「{search}」的 task
+        </Text>
+      ) : null}
+
+      {visible.length > 0 ? (
         <List label="Taskfile tasks">
-          {list.map((task) => (
+          {visible.map((task) => (
             <ListItem
               key={task.name}
               title={task.name}
               description={task.desc || undefined}
               icon="play"
               onPress={() => void run(task.name)}
-            />
+            >
+              {taskTag(task.name) ? <Badge>{taskTag(task.name)}</Badge> : null}
+            </ListItem>
           ))}
         </List>
       ) : null}
